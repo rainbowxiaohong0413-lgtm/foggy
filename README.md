@@ -1,5 +1,8 @@
 # Foggy · 手机网页 App
 
+线上地址：https://rainbowxiaohong0413-lgtm.github.io/foggy/
+推送到 `main` 分支后，GitHub Actions 会自动构建并发布（约 1 分钟）。
+
 ## 本地运行
 
 Node.js 放在项目根目录的 `.tools/node` 里（不影响系统）。在 `app` 目录下：
