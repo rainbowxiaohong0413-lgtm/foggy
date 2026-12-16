@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
 import { hueOf } from '../palette';
+import { BubbleGlass } from '../components/BubbleGlass';
 import '../layer1/sky.css';
 import './room.css';
 
@@ -39,14 +40,10 @@ export function CloudRoom({ cloudId, onBack }: Props) {
         >
           <motion.div
             className="cloud-body room-bubble"
-            style={{ '--gx': '34%', '--gy': '70%', '--rim': '210deg' } as React.CSSProperties}
             animate={{ y: [0, -5, 0] }}
             transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
           >
-            <span className="cb-bloom" aria-hidden />
-            <span className="cb-glass" aria-hidden />
-            <span className="cb-rim" aria-hidden />
-            <span className="cb-spec" aria-hidden />
+            <BubbleGlass seed={cloud.id} core={hue.core} gx={0.38} gy={0.62} />
             <span className="cloud-text room-title">{cloud.title}</span>
           </motion.div>
         </motion.div>

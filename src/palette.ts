@@ -1,6 +1,6 @@
 /**
- * 云朵光色：低饱和、半透明。
- * core：光雾本体颜色（RGB）；text：同色系更深一阶，用于沉在泡泡里的文字。
+ * 云朵光色：统一取自天空与晨雾的低饱和、克制色系（避免五彩高明度带来的廉价感）。
+ * core：光雾本体颜色（RGB，明度略压低，不发白刺眼）；text：同色系更深一阶，沉在泡泡内部。
  */
 export interface Hue {
   name: string;
@@ -9,11 +9,11 @@ export interface Hue {
 }
 
 export const HUES: Hue[] = [
-  { name: 'mist', core: '210, 228, 243', text: '82, 106, 130' },
-  { name: 'apricot', core: '249, 222, 194', text: '146, 108, 78' },
-  { name: 'cyan', core: '208, 236, 234', text: '74, 118, 114' },
-  { name: 'lavender', core: '225, 219, 246', text: '108, 100, 146' },
-  { name: 'rose', core: '246, 220, 218', text: '142, 100, 98' },
+  { name: 'mist', core: '188, 208, 224', text: '76, 98, 118' },
+  { name: 'linen', core: '220, 206, 190', text: '120, 100, 82' },
+  { name: 'slate', core: '192, 210, 212', text: '74, 100, 104' },
+  { name: 'dusk', core: '202, 200, 218', text: '94, 92, 118' },
+  { name: 'sand', core: '216, 204, 198', text: '116, 96, 90' },
 ];
 
 export function hueOf(index: number): Hue {

@@ -34,82 +34,26 @@
   --w: min(37vw, 160px);
   position: relative;
   width: calc(var(--w) * var(--s, 1));
-  aspect-ratio: var(--ar, 1.42);
+  aspect-ratio: var(--ar, 1.38);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0 9%;
   box-sizing: border-box;
-  /* 每朵云的轮廓由 CloudBubble 生成（--r0 ~ --r3），这里只是默认值 */
-  --r0: 64% 36% 56% 44% / 50% 62% 38% 50%;
-  --r1: 44% 56% 64% 36% / 52% 46% 54% 48%;
-  --r2: 58% 42% 38% 62% / 62% 40% 60% 38%;
-  --r3: 68% 32% 52% 48% / 46% 60% 40% 54%;
-  border-radius: var(--r0);
-  animation: cloud-morph var(--morph, 18s) ease-in-out infinite alternate;
   cursor: pointer;
   touch-action: manipulation;
   isolation: isolate;
 }
 
-/* 外层柔光：泡泡周围一层淡淡的同色光雾，让边缘融进雾里 */
-.cb-bloom {
+/* 有机光雾 SVG 本体，略大于文字区，留出外散雾晕的空间 */
+.cb-svg {
   position: absolute;
-  inset: -22% -16%;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgba(var(--core), 0.45),
-    rgba(255, 255, 255, 0.22) 58%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  filter: blur(16px);
-  z-index: -2;
+  inset: -14%;
+  width: 128%;
+  height: 128%;
   pointer-events: none;
-}
-
-/* 玻璃本体：中心几乎全透明；光色只聚在一侧；越靠近边缘越亮（肥皂泡的菲涅尔感）。
-   整层轻度模糊，轮廓自然化进雾里，没有硬边 */
-.cb-glass {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    radial-gradient(60% 56% at var(--gx) var(--gy), rgba(var(--core), 0.7), rgba(var(--core), 0) 78%),
-    radial-gradient(closest-side, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.2) 80%, rgba(255, 255, 255, 0.26) 94%, rgba(255, 255, 255, 0.1) 100%);
-  box-shadow:
-    inset 0 0 14px 3px rgba(255, 255, 255, 0.36),
-    inset 0 -10px 18px -10px rgba(var(--core), 0.6),
-    0 0 20px 5px rgba(255, 255, 255, 0.26);
-  filter: blur(3px);
   z-index: -1;
-  pointer-events: none;
-}
-
-/* 边缘光晕：一整圈均匀、连续的柔光（不再有忿亮忿暗的分段），再整体虚化 */
-.cb-rim {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.26),
-    inset 0 0 8px 1px rgba(255, 255, 255, 0.4);
-  filter: blur(1.8px);
-  pointer-events: none;
-}
-
-/* 高光：左上一小片柔白 */
-.cb-spec {
-  position: absolute;
-  left: 16%;
-  top: 10%;
-  width: 36%;
-  height: 22%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
-  transform: rotate(-16deg);
-  filter: blur(3px);
-  pointer-events: none;
+  overflow: visible;
 }
 
 /* 初记态更朦胧一些；越清晰越高，也越饱满 */
@@ -150,19 +94,6 @@
   font-size: clamp(11px, calc(13px * var(--s, 1)), 13px);
   letter-spacing: 0.02em;
   word-break: break-all;
-}
-
-/* 变形路径由每朵云自己的 --r1 ~ --r3 决定，所以每朵云的形状和变化都不一样 */
-@keyframes cloud-morph {
-  33% {
-    border-radius: var(--r1);
-  }
-  66% {
-    border-radius: var(--r2);
-  }
-  100% {
-    border-radius: var(--r3);
-  }
 }
 
 /* 长按后浮现的「存档 · 删除」：只有文字，没有框 */

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import type { Cloud } from '../db';
 import { hueOf } from '../palette';
+import { BubbleGlass } from '../components/BubbleGlass';
 import type { Pos } from './layout';
 
 interface Props {
@@ -23,31 +24,6 @@ function hash01(id: string, salt: number): number {
   let h = salt * 31 + 7;
   for (let i = 0; i < id.length; i++) h = (h * 33 + id.charCodeAt(i)) >>> 0;
   return (h % 1000) / 1000;
-}
-
-/**
- * 每朵云独一无二的轮廓：用不对称的圆角生成豆形、斜卵形、宽扁形等。
- * 上下、左右各自相加为 100%，保证轮廓始终圆润、不会出现尖角。
- */
-function blobRadius(id: string, salt: number): string {
-  // 左右方向变化大一些（豆形、斜卵形），上下方向收窄范围，避免出现平底的「蘑菇头」
-  const pick = (s: number, min: number, range: number) => Math.round(min + hash01(id, salt * 10 + s) * range);
-  const a = pick(1, 32, 36);
-  const c = pick(2, 32, 36);
-  const d = pick(3, 41, 18);
-  const e = pick(4, 41, 18);
-  return `${a}% ${100 - a}% ${c}% ${100 - c}% / ${d}% ${e}% ${100 - e}% ${100 - d}%`;
-}
-
-function shapeVars(id: string): React.CSSProperties {
-  return {
-    '--r0': blobRadius(id, 1),
-    '--r1': blobRadius(id, 2),
-    '--r2': blobRadius(id, 3),
-    '--r3': blobRadius(id, 4),
-    '--ar': (1.3 + hash01(id, 9) * 0.28).toFixed(2),
-    '--morph': `${16 + hash01(id, 8) * 10}s`,
-  } as React.CSSProperties;
 }
 
 /** 标题较长时略缩字号，尽量保持一行 */
@@ -115,12 +91,7 @@ export function CloudBubble({ cloud, pos, spawnFrom, raining, menuOpen, onTap, o
               {
                 '--core': hue.core,
                 '--text': hue.text,
-                // 每朵云的光色聚在不同一侧，高光角度也略有不同
-                '--gx': `${22 + hash01(cloud.id, 5) * 56}%`,
-                '--gy': `${58 + hash01(cloud.id, 6) * 26}%`,
-                '--rim': `${180 + hash01(cloud.id, 7) * 80}deg`,
-                ...shapeVars(cloud.id),
-                animationDelay: `-${delay * 3}s`,
+                '--ar': (1.28 + hash01(cloud.id, 9) * 0.26).toFixed(2),
               } as React.CSSProperties
             }
             onPointerDown={(e) => {
@@ -152,10 +123,12 @@ export function CloudBubble({ cloud, pos, spawnFrom, raining, menuOpen, onTap, o
             }}
             onContextMenu={(e) => e.preventDefault()}
           >
-            <span className="cb-bloom" aria-hidden />
-            <span className="cb-glass" aria-hidden />
-            <span className="cb-rim" aria-hidden />
-            <span className="cb-spec" aria-hidden />
+            <BubbleGlass
+              seed={cloud.id}
+              core={hue.core}
+              gx={0.28 + hash01(cloud.id, 5) * 0.44}
+              gy={0.5 + hash01(cloud.id, 6) * 0.28}
+            />
             <span className={`cloud-text${textClass(cloud.title)}`}>{cloud.title}</span>
           </div>
         </motion.div>
