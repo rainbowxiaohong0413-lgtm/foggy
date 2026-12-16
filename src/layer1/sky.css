@@ -1,0 +1,337 @@
+.sky-stage {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* 可点击的空白雾面：云朵区域以下 */
+.fog-zone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  bottom: calc(40px + var(--safe-bottom));
+  z-index: 1;
+  cursor: text;
+}
+
+/* ---------- 云朵 ---------- */
+.cloud-anchor {
+  position: absolute;
+  width: 0;
+  height: 0;
+  z-index: 2;
+}
+
+.cloud-center {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+}
+
+.cloud-body {
+  --w: min(37vw, 160px);
+  position: relative;
+  width: calc(var(--w) * var(--s, 1));
+  aspect-ratio: var(--ar, 1.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 9%;
+  box-sizing: border-box;
+  /* 每朵云的轮廓由 CloudBubble 生成（--r0 ~ --r3），这里只是默认值 */
+  --r0: 64% 36% 56% 44% / 50% 62% 38% 50%;
+  --r1: 44% 56% 64% 36% / 52% 46% 54% 48%;
+  --r2: 58% 42% 38% 62% / 62% 40% 60% 38%;
+  --r3: 68% 32% 52% 48% / 46% 60% 40% 54%;
+  border-radius: var(--r0);
+  animation: cloud-morph var(--morph, 18s) ease-in-out infinite alternate;
+  cursor: pointer;
+  touch-action: manipulation;
+  isolation: isolate;
+}
+
+/* 外层柔光：泡泡周围一层淡淡的同色光雾，让边缘融进雾里 */
+.cb-bloom {
+  position: absolute;
+  inset: -22% -16%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(var(--core), 0.45),
+    rgba(255, 255, 255, 0.22) 58%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  filter: blur(16px);
+  z-index: -2;
+  pointer-events: none;
+}
+
+/* 玻璃本体：中心几乎全透明；光色只聚在一侧；越靠近边缘越亮（肥皂泡的菲涅尔感）。
+   整层轻度模糊，轮廓自然化进雾里，没有硬边 */
+.cb-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(60% 56% at var(--gx) var(--gy), rgba(var(--core), 0.7), rgba(var(--core), 0) 78%),
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.2) 80%, rgba(255, 255, 255, 0.26) 94%, rgba(255, 255, 255, 0.1) 100%);
+  box-shadow:
+    inset 0 0 14px 3px rgba(255, 255, 255, 0.36),
+    inset 0 -10px 18px -10px rgba(var(--core), 0.6),
+    0 0 20px 5px rgba(255, 255, 255, 0.26);
+  filter: blur(3px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* 边缘光晕：一整圈均匀、连续的柔光（不再有忿亮忿暗的分段），再整体虚化 */
+.cb-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.26),
+    inset 0 0 8px 1px rgba(255, 255, 255, 0.4);
+  filter: blur(1.8px);
+  pointer-events: none;
+}
+
+/* 高光：左上一小片柔白 */
+.cb-spec {
+  position: absolute;
+  left: 16%;
+  top: 10%;
+  width: 36%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
+  transform: rotate(-16deg);
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+/* 初记态更朦胧一些；越清晰越高，也越饱满 */
+.stage-seed .cloud-body {
+  opacity: 0.92;
+}
+
+.stage-clear .cloud-body {
+  --w: min(39vw, 168px);
+}
+
+.stage-grounded .cloud-body {
+  --w: min(41vw, 176px);
+}
+
+.cloud-text {
+  position: relative;
+  font-size: clamp(12.5px, calc(16px * var(--s, 1)), 16px);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+  text-align: center;
+  color: rgba(var(--text), 0.74);
+  pointer-events: none;
+}
+
+.cloud-text.long {
+  font-size: clamp(11.5px, calc(14.5px * var(--s, 1)), 14.5px);
+  letter-spacing: 0.03em;
+}
+
+/* 7 个字以内保持一行 */
+.cloud-text:not(.long):not(.xlong) {
+  white-space: nowrap;
+}
+
+.cloud-text.xlong {
+  font-size: clamp(11px, calc(13px * var(--s, 1)), 13px);
+  letter-spacing: 0.02em;
+  word-break: break-all;
+}
+
+/* 变形路径由每朵云自己的 --r1 ~ --r3 决定，所以每朵云的形状和变化都不一样 */
+@keyframes cloud-morph {
+  33% {
+    border-radius: var(--r1);
+  }
+  66% {
+    border-radius: var(--r2);
+  }
+  100% {
+    border-radius: var(--r3);
+  }
+}
+
+/* 长按后浮现的「存档 · 删除」：只有文字，没有框 */
+.cloud-menu {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-top: 6px;
+  transform: translateX(-50%);
+}
+
+.cloud-menu-inner {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: rgba(var(--ink), 0.58);
+}
+
+.cloud-menu button {
+  padding: 8px 10px;
+}
+
+.cloud-menu-sep {
+  color: rgba(var(--ink), 0.3);
+}
+
+/* ---------- 雨滴 ---------- */
+.rain {
+  position: absolute;
+  width: 0;
+  height: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.drop {
+  position: absolute;
+  width: 1px;
+  border-radius: 1px;
+}
+
+/* ---------- 天空已满时的雾气轻散 ---------- */
+.puff {
+  position: fixed;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ---------- 提示语 ---------- */
+.sky-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 82%;
+  margin: 0;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: rgba(var(--ink), 0.62);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sky-hint span {
+  display: inline-block;
+}
+
+/* ---------- 聚雾输入 ---------- */
+.condense {
+  position: fixed;
+  z-index: 6;
+  width: min(70vw, 300px);
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.5s var(--ease-mist),
+    top 0.35s var(--ease-mist);
+}
+
+.condense.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.condense-glow {
+  position: absolute;
+  width: 140%;
+  height: 300%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.92),
+    rgba(255, 255, 255, 0.5) 45%,
+    rgba(255, 255, 255, 0)
+  );
+  transform: scale(0.35);
+  transition: transform 0.9s var(--ease-mist);
+}
+
+.condense.on .condense-glow {
+  transform: scale(1);
+}
+
+.condense-form {
+  position: relative;
+  width: 100%;
+  margin: 0;
+}
+
+.condense input {
+  position: relative;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  text-align: center;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  color: rgba(var(--ink), 0.72);
+  caret-color: rgba(var(--ink), 0.45);
+  padding: 10px 0;
+}
+
+/* ---------- 底部微光条 ---------- */
+.handle-zone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  bottom: 0;
+  width: 200px;
+  height: calc(40px + var(--safe-bottom));
+  display: flex;
+  justify-content: center;
+  padding-top: 16px;
+  box-sizing: border-box;
+  touch-action: none;
+  z-index: 5;
+  cursor: pointer;
+}
+
+.handle-bar {
+  width: 120px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+/* ---------- 钻入云层 ---------- */
+.dive-veil {
+  position: absolute;
+  width: 46vmax;
+  height: 46vmax;
+  margin: -23vmax 0 0 -23vmax;
+  border-radius: 50%;
+  z-index: 8;
+  pointer-events: none;
+}

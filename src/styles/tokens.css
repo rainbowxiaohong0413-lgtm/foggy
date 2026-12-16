@@ -1,0 +1,8 @@
+:root {
+  /* 文字基色：雾蓝灰。所有文字都用 rgba(var(--ink), 透明度)，绝不使用实黑 */
+  --ink: 84, 108, 132;
+  --font: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', sans-serif;
+  --ease-mist: cubic-bezier(0.45, 0.05, 0.25, 1);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}

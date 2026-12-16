@@ -1,0 +1,139 @@
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(236, 241, 245, 0.28);
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(100% - 40px - var(--safe-top));
+  z-index: 21;
+  border-radius: 28px 28px 0 0;
+  background: rgba(246, 248, 250, 0.6);
+  -webkit-backdrop-filter: blur(26px) saturate(1.05);
+  backdrop-filter: blur(26px) saturate(1.05);
+  padding: 10px 24px calc(24px + var(--safe-bottom));
+  box-sizing: border-box;
+  touch-action: none;
+}
+
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(var(--ink), 0.16);
+  margin: 0 auto 24px;
+}
+
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  color: rgba(var(--ink), 0.6);
+}
+
+.sheet-toggle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+  color: rgba(var(--ink), 0.36);
+}
+
+.sheet-toggle .on {
+  position: relative;
+  color: rgba(var(--ink), 0.66);
+}
+
+.sheet-toggle .on::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: rgba(var(--ink), 0.3);
+}
+
+.sheet-toggle i {
+  width: 1px;
+  height: 14px;
+  background: rgba(var(--ink), 0.16);
+}
+
+.sheet-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-top: 44px;
+  text-align: center;
+}
+
+.sheet-day {
+  position: relative;
+}
+
+.sheet-day .wd {
+  display: block;
+  font-size: 12px;
+  color: rgba(var(--ink), 0.38);
+}
+
+.sheet-day .dn {
+  display: block;
+  margin-top: 6px;
+  font-size: 20px;
+  color: rgba(var(--ink), 0.58);
+}
+
+.today-dot {
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: 6px auto 0;
+  border-radius: 50%;
+  background: rgba(var(--ink), 0.3);
+}
+
+.sheet-empty {
+  margin: 30vh 0 0;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: rgba(var(--ink), 0.3);
+}
+
+/* 底部极淡的「备份 · 恢复」 */
+.sheet-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(20px + var(--safe-bottom));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: rgba(var(--ink), 0.34);
+}
+
+.sheet-foot button {
+  padding: 10px 12px;
+}
+
+.sheet-foot i {
+  font-style: normal;
+  color: rgba(var(--ink), 0.22);
+}
+
+.sheet-note {
+  padding: 10px 12px;
+}

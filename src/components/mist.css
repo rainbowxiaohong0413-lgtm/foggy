@@ -1,0 +1,163 @@
+.mist {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.mist-base {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #d2e1ed 0%,
+    #dce6ee 20%,
+    #e9e5df 44%,
+    #ebe7e6 60%,
+    #e8ecf1 78%,
+    #eef1f4 100%
+  );
+}
+
+.mist-blob {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.fog-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 左上：雾蓝 */
+.b1 {
+  width: 130vmax;
+  height: 100vmax;
+  left: -55vmax;
+  top: -45vmax;
+  background: radial-gradient(closest-side, rgba(200, 224, 240, 0.9), rgba(200, 224, 240, 0));
+  animation: drift-a 52s var(--ease-mist) infinite alternate;
+}
+
+/* 右中：暖杏 */
+.b2 {
+  width: 110vmax;
+  height: 90vmax;
+  left: 5vw;
+  top: 12vh;
+  background: radial-gradient(closest-side, rgba(247, 221, 198, 0.62), rgba(247, 221, 198, 0));
+  animation: drift-b 64s var(--ease-mist) infinite alternate;
+}
+
+/* 左下：淡紫 */
+.b3 {
+  width: 90vmax;
+  height: 70vmax;
+  left: -40vmax;
+  top: 40vh;
+  background: radial-gradient(closest-side, rgba(224, 220, 240, 0.5), rgba(224, 220, 240, 0));
+  animation: drift-c 58s var(--ease-mist) infinite alternate;
+}
+
+/* 右上：浅青 */
+.b4 {
+  width: 90vmax;
+  height: 70vmax;
+  right: -45vmax;
+  top: -30vmax;
+  background: radial-gradient(closest-side, rgba(212, 238, 240, 0.65), rgba(212, 238, 240, 0));
+  animation: drift-d 70s var(--ease-mist) infinite alternate;
+}
+
+.fog-bank {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  bottom: -4%;
+  height: 48%;
+}
+
+.fog {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0));
+  will-change: transform;
+}
+
+.f1 {
+  width: 95vw;
+  height: 30vh;
+  left: 8%;
+  bottom: 10%;
+  animation: fog-x 40s ease-in-out infinite alternate;
+}
+
+.f2 {
+  width: 120vw;
+  height: 36vh;
+  left: 34%;
+  bottom: -2%;
+  animation: fog-x 50s ease-in-out infinite alternate-reverse;
+}
+
+.f3 {
+  width: 85vw;
+  height: 24vh;
+  left: 22%;
+  bottom: 24%;
+  opacity: 0.65;
+  animation: fog-x 58s ease-in-out infinite alternate;
+}
+
+.f4 {
+  width: 110vw;
+  height: 28vh;
+  left: -6%;
+  bottom: -6%;
+  animation: fog-x 46s ease-in-out infinite alternate-reverse;
+}
+
+/* 微胶片颗粒：去色噪点，极低透明度 */
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.09;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 180px 180px;
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate3d(14vw, 10vh, 0) scale(1.08);
+  }
+}
+
+@keyframes drift-b {
+  to {
+    transform: translate3d(-18vw, 6vh, 0) scale(0.94);
+  }
+}
+
+@keyframes drift-c {
+  to {
+    transform: translate3d(16vw, -8vh, 0) scale(1.1);
+  }
+}
+
+@keyframes drift-d {
+  to {
+    transform: translate3d(-12vw, 12vh, 0) scale(1.05);
+  }
+}
+
+@keyframes fog-x {
+  to {
+    transform: translate3d(-16vw, -2vh, 0);
+  }
+}

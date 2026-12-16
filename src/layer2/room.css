@@ -1,0 +1,49 @@
+.room-back {
+  position: absolute;
+  left: 14px;
+  top: calc(var(--safe-top) + 14px);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(var(--ink), 0.5);
+  z-index: 3;
+}
+
+.room-core {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+}
+
+/* 复用第一层的玻璃泡泡材质，只是更大 */
+.room-bubble.cloud-body {
+  --w: min(62vw, 260px);
+  cursor: default;
+}
+
+.room-title.cloud-text {
+  font-size: 19px;
+  letter-spacing: 0.08em;
+}
+
+.room-note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 70%;
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: rgba(var(--ink), 0.4);
+}
+
+.room-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
