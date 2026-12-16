@@ -4,11 +4,11 @@ import { subscribeTick } from './ticker';
 /**
  * 气泡的有机光雾本体（SVG）。
  *
- * 形状：在单位圆上叠加 2~5 阶正弦起伏，生成带柔和鼓包、豆形、微凹等自然有机轮廓
- *       （摆脱一模一样的鸡蛋/鹅卵石形），各阶相位随时间缓慢漂移，自然呼吸变形。
- * 材质：遵循真实通透气泡的菲涅尔光学——中心更通透、颜色柔和聚在弧壁与底部、
- *       内壁一圈宽而柔化的珠光厚度 + 同形外散光雾 + 柔和左上高光，
- *       既有立体通透感，又保持低饱和克制色系，边缘完全虚化无实线。
+ * 形状：在单位圆上叠加 2~5 阶正弦起伏，生成带柔和鼓包、豆形、微凹等自然有机轮廓，
+ *       各阶相位随时间缓慢漂移，自然呼吸变形。
+ * 材质：彻底不使用 clipPath（硬裁切会在 iPhone 高分屏上切出实线边）与细描边；
+ *       全部由多层大半径柔焦光雾叠加而成：同形外散雾晕 + 中心通透的本体 +
+ *       略微内缩的宽柔珠光内壁与底部色影 + 弥散高光，边缘 100% 自然羽化进背景雾里。
  */
 
 interface Props {
@@ -38,7 +38,6 @@ function hash01(s: string, salt: number): number {
 }
 
 function harmonics(seed: string): Harmonic[] {
-  // 2 阶决定长宽倾斜，3 阶决定豆形/微凹，4~5 阶带来自然云朵小鼓包
   const spec: [number, number, number][] = [
     [2, 0.05, 0.08],
     [3, 0.06, 0.08],
@@ -55,7 +54,6 @@ function harmonics(seed: string): Harmonic[] {
 
 const N = 56;
 
-/** 生成闭合平滑路径：相邻采样点中点作端点、采样点作二次贝塞尔控制点 */
 function blobPath(hs: Harmonic[], t: number): string {
   const total = 1 + hs.reduce((s, h) => s + h.amp, 0);
   const pts: [number, number][] = [];
@@ -103,101 +101,75 @@ export function BubbleGlass({ seed, core, gx, gy }: Props) {
   const cy = (gy - 0.5) * 0.9;
 
   return (
-    <svg className="cb-svg" viewBox="-1.32 -1.32 2.64 2.64" preserveAspectRatio="none" aria-hidden>
+    <svg className="cb-svg" viewBox="-1.42 -1.42 2.84 2.84" preserveAspectRatio="none" aria-hidden>
       <defs>
-        {/* 菲涅尔本体：中心通透轻盈，低饱和光色向弧壁柔和汇聚（不再像平涂灰块） */}
+        {/* 菲涅尔本体：中心通透轻盈，低饱和光色向弧壁柔和汇聚 */}
         <radialGradient id={`${uid}t`} gradientUnits="userSpaceOnUse" cx={cx} cy={cy} r="1.15">
-          <stop offset="0" stopColor={`rgb(${core})`} stopOpacity="0.14" />
+          <stop offset="0" stopColor={`rgb(${core})`} stopOpacity="0.12" />
           <stop offset="0.58" stopColor={`rgb(${core})`} stopOpacity="0.28" />
-          <stop offset="0.92" stopColor={`rgb(${core})`} stopOpacity="0.4" />
-          <stop offset="1" stopColor={`rgb(${core})`} stopOpacity="0.24" />
+          <stop offset="0.92" stopColor={`rgb(${core})`} stopOpacity="0.38" />
+          <stop offset="1" stopColor={`rgb(${core})`} stopOpacity="0.18" />
         </radialGradient>
-        {/* 珠光菲涅尔：靠近边缘渐亮，带来立体玻璃/光雾泡厚度 */}
-        <radialGradient id={`${uid}f`} gradientUnits="userSpaceOnUse" cx="-0.1" cy="-0.15" r="1.05">
-          <stop offset="0.45" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.8" stopColor="#fff" stopOpacity="0.16" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0.34" />
-        </radialGradient>
-        <clipPath id={`${uid}c`}>
-          <path ref={setRef(0)} d={d0} />
-        </clipPath>
-        <filter id={`${uid}s`} x="-35%" y="-35%" width="170%" height="170%">
-          <feGaussianBlur stdDeviation="0.05" />
+        <filter id={`${uid}m`} x="-45%" y="-45%" width="190%" height="190%">
+          <feGaussianBlur stdDeviation="0.065" />
         </filter>
-        <filter id={`${uid}g`} x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="0.105" />
+        <filter id={`${uid}r`} x="-45%" y="-45%" width="190%" height="190%">
+          <feGaussianBlur stdDeviation="0.075" />
+        </filter>
+        <filter id={`${uid}g`} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="0.13" />
         </filter>
       </defs>
 
-      {/* 同形外散光雾：柔和白雾 + 低饱和本色雾晕，自然融进背景烟雾 */}
+      {/* 1. 同形外散薄雾：大半径柔焦，边缘完全化进背景 */}
       <path
-        ref={setRef(5)}
+        ref={setRef(0)}
         d={d0}
         fill={`rgb(${core})`}
         fillOpacity="0.22"
-        transform="scale(1.08)"
+        transform="scale(1.06)"
         filter={`url(#${uid}g)`}
       />
+
+      {/* 2. 通透本体：不裁切，边缘自然羽化 */}
+      <path ref={setRef(1)} d={d0} fill={`url(#${uid}t)`} filter={`url(#${uid}m)`} />
+
+      {/* 3. 内缩柔和色影：营造底部立体厚度，不用 clipPath 裁切 */}
       <path
-        ref={setRef(6)}
+        ref={setRef(2)}
         d={d0}
-        fill="#fff"
-        fillOpacity="0.26"
-        transform="scale(1.03)"
+        fill="none"
+        stroke={`rgb(${core})`}
+        strokeOpacity="0.32"
+        strokeWidth="12"
+        vectorEffect="non-scaling-stroke"
+        transform="translate(0, 0.04) scale(0.92)"
         filter={`url(#${uid}g)`}
       />
 
-      {/* 通透本体与菲涅尔层，整体柔化无硬边 */}
-      <g filter={`url(#${uid}s)`}>
-        <path ref={setRef(1)} d={d0} fill={`url(#${uid}t)`} />
-        <path ref={setRef(2)} d={d0} fill={`url(#${uid}f)`} />
-      </g>
-
-      {/* 内部立体厚度：下侧柔和色影 + 整圈宽柔珠光内壁 + 左上弥散高光 */}
-      <g clipPath={`url(#${uid}c)`}>
-        <path
-          ref={setRef(7)}
-          d={d0}
-          fill="none"
-          stroke={`rgb(${core})`}
-          strokeOpacity="0.42"
-          strokeWidth="15"
-          vectorEffect="non-scaling-stroke"
-          transform="translate(0, 0.06)"
-          filter={`url(#${uid}g)`}
-        />
-        <path
-          ref={setRef(3)}
-          d={d0}
-          fill="none"
-          stroke="#fff"
-          strokeOpacity="0.58"
-          strokeWidth="11"
-          vectorEffect="non-scaling-stroke"
-          filter={`url(#${uid}g)`}
-        />
-        <ellipse
-          cx="-0.28"
-          cy="-0.42"
-          rx="0.34"
-          ry="0.13"
-          fill="#fff"
-          fillOpacity="0.42"
-          transform="rotate(-14 -0.28 -0.42)"
-          filter={`url(#${uid}g)`}
-        />
-      </g>
-
-      {/* 连续虚化的柔和轮廓微光，完全无实线 */}
+      {/* 4. 内缩宽柔珠光内壁：替代一切外描边与裁切，柔焦亮边、绝无实线 */}
       <path
-        ref={setRef(4)}
+        ref={setRef(3)}
         d={d0}
         fill="none"
         stroke="#fff"
-        strokeOpacity="0.42"
-        strokeWidth="2"
+        strokeOpacity="0.68"
+        strokeWidth="9"
         vectorEffect="non-scaling-stroke"
-        filter={`url(#${uid}s)`}
+        transform="scale(0.94)"
+        filter={`url(#${uid}r)`}
+      />
+
+      {/* 5. 柔和弥散高光 */}
+      <ellipse
+        cx="-0.26"
+        cy="-0.38"
+        rx="0.34"
+        ry="0.13"
+        fill="#fff"
+        fillOpacity="0.46"
+        transform="rotate(-14 -0.26 -0.38)"
+        filter={`url(#${uid}r)`}
       />
     </svg>
   );

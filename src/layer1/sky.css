@@ -48,9 +48,9 @@
 /* 有机光雾 SVG 本体，略大于文字区，留出外散雾晕的空间 */
 .cb-svg {
   position: absolute;
-  inset: -14%;
-  width: 128%;
-  height: 128%;
+  inset: -24%;
+  width: 148%;
+  height: 148%;
   pointer-events: none;
   z-index: -1;
   overflow: visible;
