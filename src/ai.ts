@@ -1,4 +1,4 @@
-import { addDays, diffDays, shortMD, todayISO } from './dates';
+import { addDays, diffDays, fromISO, shortMD, toISO, todayISO } from './dates';
 import { inferMotif, newId, type Cloud, type Milestone, type NoteItem, type Task } from './db';
 
 /**
@@ -81,11 +81,26 @@ export interface ClarifyPatch {
   reply: string;
 }
 
-/** 从自然语言解析中文日期（支持 12.28 / 12月28日 / 28号 / 半个月后 / N天后） */
+/** 把常见中文数字（一~三十一）转成阿拉伯数字，便于解析“三天”“十二月二十号” */
+function cnToNum(s: string): number | null {
+  if (/^\d+$/.test(s)) return Number(s);
+  const map: Record<string, number> = { 零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
+  if (s === '十') return 10;
+  if (s.includes('十')) {
+    const [a, b] = s.split('十');
+    const tens = a ? (map[a] ?? 0) : 1;
+    const ones = b ? (map[b] ?? 0) : 0;
+    return tens * 10 + ones;
+  }
+  return map[s] ?? null;
+}
+
+/** 从自然语言解析中文日期与时间范围（支持 今天/明天/后天、这周/下周/周X、12月18号到25号、中文数字、月底/年底/N天/N周/N个月） */
 function extractDates(text: string, refISO: string): { iso: string; raw: string; index: number }[] {
-  const ref = new Date(refISO);
+  const ref = fromISO(refISO);
   const year = ref.getFullYear();
   const curMonth = ref.getMonth() + 1;
+  const curDow = (ref.getDay() + 6) % 7; // 周一=0 .. 周日=6
   const found: { iso: string; raw: string; index: number }[] = [];
 
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -94,35 +109,99 @@ function extractDates(text: string, refISO: string): { iso: string; raw: string;
     return `${y}-${pad(m)}-${pad(d)}`;
   };
 
-  // 12月20日 / 12.20 / 12/20
-  const reMD = /(\d{1,2})\s*[月./-]\s*(\d{1,2})\s*[日号]?/g;
+  // 先把常见中文日期数字规范一份副本仅用于数字匹配（保留原索引近似）
+  const norm = text.replace(/([一二两三四五六七八九十]{1,3})(?=[月日号天周个])/g, (w) => {
+    const n = cnToNum(w);
+    return n !== null ? String(n) : w;
+  });
+
+  let lastMonth = curMonth;
   let m: RegExpExecArray | null;
-  while ((m = reMD.exec(text))) {
+
+  // 1. 完整月日：12月20日 / 12.20 / 12/20 / 12-20
+  const mdSpans: [number, number][] = [];
+  const reMD = /(\d{1,2})\s*[月./-]\s*(\d{1,2})\s*[日号]?/g;
+  while ((m = reMD.exec(norm))) {
     const mo = Number(m[1]);
     const da = Number(m[2]);
     if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) {
+      lastMonth = mo;
+      mdSpans.push([m.index, m.index + m[0].length]);
       found.push({ iso: mk(mo, da), raw: m[0], index: m.index });
     }
   }
 
-  // 单独的 "20号" / "25日"
-  if (!found.length) {
-    const reD = /(\d{1,2})\s*[号日]/g;
-    while ((m = reD.exec(text))) {
-      const da = Number(m[1]);
-      if (da >= 1 && da <= 31) {
-        found.push({ iso: mk(curMonth, da), raw: m[0], index: m.index });
-      }
+  // 2. 单独的 "25号" / "28日"（即使前面出现过 "12月18号"，后面的 "25号" 也要识别并沿用 12 月！）
+  const reD = /(\d{1,2})\s*[号日]/g;
+  while ((m = reD.exec(norm))) {
+    const insideMD = mdSpans.some(([s, e]) => m!.index >= s && m!.index < e);
+    if (insideMD) continue;
+    const da = Number(m[1]);
+    if (da >= 1 && da <= 31) {
+      found.push({ iso: mk(lastMonth, da), raw: m[0], index: m.index });
     }
   }
 
-  // 相对天数："半个月" / "两周" / "10天"
-  if (/半个月/.test(text)) found.push({ iso: addDays(refISO, 14), raw: '半个月', index: text.indexOf('半个月') });
-  else if (/两周|2周/.test(text)) found.push({ iso: addDays(refISO, 14), raw: '两周', index: 0 });
-  else if (/一周|1周/.test(text)) found.push({ iso: addDays(refISO, 7), raw: '一周', index: 0 });
-  else {
-    const rel = text.match(/(\d{1,2})\s*天/);
-    if (rel) found.push({ iso: addDays(refISO, Number(rel[1])), raw: rel[0], index: rel.index ?? 0 });
+  // 3. 今天 / 明天 / 后天 / 大后天
+  const relWords: [RegExp, number][] = [
+    [/今天|今日|现在/g, 0],
+    [/明天|明日/g, 1],
+    [/大后天/g, 3],
+    [/(?<!大)后天/g, 2],
+  ];
+  for (const [re, delta] of relWords) {
+    while ((m = re.exec(norm))) {
+      found.push({ iso: addDays(refISO, delta), raw: m[0], index: m.index });
+    }
+  }
+
+  // 4. (这/本/下)周一~周日 / 星期一~星期天 / 周末
+  const dowMap: Record<string, number> = { 一: 0, 二: 1, 三: 2, 四: 3, 五: 4, 六: 5, 日: 6, 天: 6 };
+  const reWeekDay = /(这|本|下)?\s*(?:周|星期|礼拜)\s*([一二三四五六日天末])/g;
+  while ((m = reWeekDay.exec(norm))) {
+    const prefix = m[1];
+    const ch = m[2];
+    const targetDow = ch === '末' ? 6 : dowMap[ch];
+    let delta = targetDow - curDow;
+    if (prefix === '下') delta += 7;
+    else if (!prefix && delta < 0) delta += 7;
+    found.push({ iso: addDays(refISO, delta), raw: m[0], index: m.index });
+  }
+
+  // 5. 月底 / 下月底 / 年底 / 元旦 / 下个月初
+  if (/下个?月底/.test(norm)) {
+    const d = new Date(year, curMonth + 1, 0);
+    found.push({ iso: toISO(d), raw: '下月底', index: norm.indexOf('下') });
+  } else if (/月底/.test(norm)) {
+    const d = new Date(year, curMonth, 0);
+    found.push({ iso: toISO(d), raw: '月底', index: norm.indexOf('月底') });
+  }
+  if (/下个?月初/.test(norm)) {
+    found.push({ iso: toISO(new Date(year, curMonth, 1)), raw: '下月初', index: norm.indexOf('下') });
+  }
+  if (/年底|今年底/.test(norm)) {
+    found.push({ iso: `${year}-12-31`, raw: '年底', index: norm.indexOf('年底') });
+  }
+  if (/元旦/.test(norm)) {
+    found.push({ iso: `${year + 1}-01-01`, raw: '元旦', index: norm.indexOf('元旦') });
+  }
+
+  // 6. 相对时长：半个月 / N周 / N天 / N个月（若有已识别起点则从起点顺延，否则从今天顺延）
+  const baseForDur = found.length === 1 ? found[0].iso : refISO;
+  if (/半个月/.test(norm)) {
+    found.push({ iso: addDays(baseForDur, 14), raw: '半个月', index: norm.indexOf('半个月') });
+  }
+  const reWeeks = /(\d{1,2})\s*(?:周|星期|礼拜)/g;
+  while ((m = reWeeks.exec(norm))) {
+    found.push({ iso: addDays(baseForDur, Number(m[1]) * 7), raw: m[0], index: m.index });
+  }
+  const reDays = /(\d{1,2})\s*天/g;
+  while ((m = reDays.exec(norm))) {
+    found.push({ iso: addDays(baseForDur, Number(m[1])), raw: m[0], index: m.index });
+  }
+  const reMonths = /(\d{1,2})\s*个月/g;
+  while ((m = reMonths.exec(norm))) {
+    found.push({ iso: addDays(baseForDur, Number(m[1]) * 30), raw: m[0], index: m.index });
   }
 
   // 去重按日期排序
@@ -200,8 +279,13 @@ reply 仅 1 句轻盈简短回应或追问缺失项（不超过24字）；若三
   if (dates.length === 1) {
     const d = dates[0];
     if (!startDate && !endDate) {
-      startDate = today;
-      endDate = d.iso > today ? d.iso : addDays(today, 7);
+      if (/开始|启动|动工/.test(input) && !/结束|截止|之前|前完成|交/.test(input)) {
+        startDate = d.iso;
+        endDate = addDays(d.iso, 7);
+      } else {
+        startDate = today;
+        endDate = d.iso > today ? d.iso : addDays(today, 7);
+      }
     } else if (startDate && endDate && d.iso > startDate && d.iso < endDate) {
       // 落入区间内的日期当作里程碑
       const after = input.slice(d.index + d.raw.length).replace(/^[，,、\s的要]+/, '');
@@ -209,9 +293,11 @@ reply 仅 1 句轻盈简短回应或追问缺失项（不超过24字）；若三
       milestones.push({ id: newId(), date: d.iso, label });
     } else if (!endDate || d.iso > endDate) {
       endDate = d.iso;
+    } else if (d.iso < startDate!) {
+      startDate = d.iso;
     }
   } else if (dates.length >= 2) {
-    startDate = startDate ?? dates[0].iso;
+    startDate = dates[0].iso;
     endDate = dates[dates.length - 1].iso;
     // 中间日期提取为里程碑
     for (let i = 1; i < dates.length - 1; i++) {
@@ -231,8 +317,14 @@ reply 仅 1 句轻盈简短回应或追问缺失项（不超过24字）；若三
     .filter(Boolean);
 
   for (const cl of clauses) {
-    // 纯日期短句跳过重复归类
-    if (/^\d{1,2}[月./-]\d{1,2}[日号]?(\s*[-~到至]\s*\d{1,2}[月./-]?\d{1,2}[日号]?)?$/.test(cl)) continue;
+    // 纯时间边界短句跳过，避免误塞进目标或资源节点
+    const strippedTime = cl
+      .replace(/从|到|至|之前|前|内|左右|大概|开始|结束|截止|完成|收尾|交/g, '')
+      .replace(/(这|本|下)?(周|星期|礼拜)[一二三四五六日天末]/g, '')
+      .replace(/今天|今日|明天|明日|大?后天|月底|下个?月底|下个?月初|年底|今年底|元旦|半个月/g, '')
+      .replace(/[一二两三四五六七八九十\d]+[月日号天周个./-]+/g, '')
+      .replace(/[\d\s~-]+/g, '');
+    if (dates.length > 0 && strippedTime.length <= 1) continue;
 
     const isResource =
       focusBranch === 'resource' ||
