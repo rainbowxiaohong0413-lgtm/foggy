@@ -1,49 +1,684 @@
+.room {
+  transition: background 1.2s var(--ease-mist);
+}
+
+/* 三要素齐全进入饱和态：背景柔和透出一丝晴朗暖光 */
+.room.saturated {
+  background: radial-gradient(circle at 52% 28%, rgba(255, 250, 242, 0.24), transparent 72%);
+}
+
 .room-back {
   position: absolute;
   left: 14px;
-  top: calc(var(--safe-top) + 14px);
+  top: calc(var(--safe-top) + 12px);
   width: 44px;
   height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(var(--ink), 0.5);
-  z-index: 3;
+  color: rgba(var(--ink), 0.52);
+  z-index: 12;
 }
 
-.room-core {
+/* 纯净的 Next 光引：无粗框、无荧光、低饱和半透明 */
+.room-next {
   position: absolute;
-  left: 50%;
-  top: 40%;
-  transform: translate(-50%, -50%);
-}
-
-/* 复用第一层的玻璃泡泡材质，只是更大 */
-.room-bubble.cloud-body {
-  --w: min(62vw, 260px);
-  cursor: default;
-}
-
-.room-title.cloud-text {
-  font-size: 19px;
+  right: 20px;
+  top: calc(var(--safe-top) + 18px);
+  height: 34px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14.5px;
+  font-weight: 400;
   letter-spacing: 0.08em;
+  color: rgba(var(--ink), 0.66);
+  z-index: 12;
 }
 
-.room-note {
+.room-body {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 70%;
-  margin: 0;
-  text-align: center;
-  font-size: 13px;
-  letter-spacing: 0.1em;
-  color: rgba(var(--ink), 0.4);
+  inset: 0;
+  padding-top: calc(var(--safe-top) + 46px);
+  padding-bottom: calc(92px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
 }
 
 .room-veil {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 20;
   pointer-events: none;
+}
+
+/* ================= 2A 幕：居中对称星轨 + 独立线性时间流 ================= */
+.c2a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0 18px 8px;
+  box-sizing: border-box;
+}
+
+.c2a-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 8px;
+}
+
+.c2a-threads {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
+  height: 240px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.c2a-core {
+  position: relative;
+  width: min(54vw, 224px);
+  aspect-ratio: 1.44;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.motif-svg {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  pointer-events: none;
+}
+
+.c2a-core-title {
+  position: relative;
+  font-size: 17.5px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: rgba(var(--text), 0.72);
+  text-align: center;
+  padding: 0 12%;
+  margin-top: -8px;
+}
+
+.c2a-wings {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 12px;
+  z-index: 2;
+}
+
+.c2a-wing {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.c2a-wing.right {
+  margin-top: 10px;
+}
+
+/* 主节点光雾泡（无实线框） */
+.c2a-parent {
+  position: relative;
+  min-width: 96px;
+  height: 58px;
+  padding: 0 18px;
+  border-radius: 56% 44% 50% 50% / 54% 48% 52% 46%;
+  font-size: 14.5px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.c2a-parent.blue {
+  color: rgba(76, 98, 118, 0.72);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.74), rgba(196, 218, 234, 0.5) 75%, rgba(196, 218, 234, 0.06));
+}
+
+.c2a-parent.warm {
+  color: rgba(124, 98, 78, 0.74);
+  background: radial-gradient(closest-side, rgba(255, 252, 248, 0.76), rgba(232, 212, 192, 0.54) 75%, rgba(232, 212, 192, 0.06));
+}
+
+.c2a-children {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+}
+
+.c2a-wisp-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 子节点：更轻小的光雾碎片 */
+.c2a-wisp {
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  max-width: 152px;
+  text-align: center;
+}
+
+.c2a-wisp.blue {
+  color: rgba(76, 98, 118, 0.66);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.68), rgba(202, 222, 236, 0.32) 85%, transparent);
+}
+
+.c2a-wisp.warm {
+  color: rgba(124, 98, 78, 0.68);
+  background: radial-gradient(closest-side, rgba(255, 252, 248, 0.68), rgba(234, 214, 194, 0.36) 85%, transparent);
+}
+
+.c2a-wisp.missing {
+  color: rgba(var(--ink), 0.5);
+  background: rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 0 0 1px rgba(var(--ink), 0.14);
+}
+
+.c2a-melt {
+  margin-top: 3px;
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  color: rgba(var(--ink), 0.56);
+  padding: 3px 8px;
+}
+
+/* 独立线性时间流：上方保留宽阔留白，哑光淡出 */
+.ts2a {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  height: 92px;
+  margin: auto auto 14px;
+}
+
+.ts2a-svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
+  height: 56px;
+  cursor: pointer;
+}
+
+.ts2a-pt {
+  position: absolute;
+  /* 锚定在 8px 圆点中心，避免多行文字把圆点顶离时间流 */
+  transform: translate(-50%, -4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 哑光柔边小圆点（无描边圆环、无荧光） */
+.ts2a-dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(92, 114, 136, 0.48) 55%, rgba(92, 114, 136, 0));
+}
+
+.ts2a-lbl {
+  font-size: 11.5px;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  color: rgba(var(--ink), 0.58);
+  white-space: nowrap;
+  text-align: center;
+}
+
+.ts2a-missing {
+  position: absolute;
+  left: 50%;
+  top: 28px;
+  transform: translate(-50%, -50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
+  color: rgba(var(--ink), 0.52);
+  background: rgba(255, 255, 255, 0.38);
+}
+
+/* ================= 2B 幕：漂浮小任务 + 光雾甘特时间河 ================= */
+.t2b {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.t2b-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 4px;
+}
+
+.t2b-motif {
+  position: relative;
+  width: 54px;
+  height: 36px;
+}
+
+.t2b-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: rgba(var(--ink), 0.68);
+}
+
+.t2b-pills {
+  display: flex;
+  gap: 10px;
+}
+
+.t2b-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  color: rgba(var(--ink), 0.54);
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.t2b-peek {
+  position: absolute;
+  top: 100%;
+  margin-top: 6px;
+  z-index: 15;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgba(248, 250, 252, 0.78);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 260px;
+}
+
+.t2b-peek-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 10px;
+  font-size: 12.5px;
+  color: rgba(var(--ink), 0.65);
+}
+
+.t2b-back2a {
+  font-size: 11.5px;
+  color: rgba(var(--ink), 0.48);
+  padding: 2px 6px;
+}
+
+/* 上半区：漂浮小任务雾泡 */
+.t2b-float-zone {
+  position: relative;
+  flex: 1;
+  min-height: 170px;
+}
+
+.t2b-orb {
+  position: absolute;
+  width: min(36vw, 146px);
+  aspect-ratio: 1.48;
+  margin-left: calc(min(36vw, 146px) / -2);
+  margin-top: calc(min(36vw, 146px) / 1.48 / -2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  box-sizing: border-box;
+  touch-action: none;
+  cursor: grab;
+  isolation: isolate;
+}
+
+.t2b-orb.lifting {
+  cursor: grabbing;
+  filter: brightness(1.04);
+}
+
+.t2b-orb-text {
+  position: relative;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: rgba(var(--text), 0.72);
+  text-align: center;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.t2b-all-home {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 13.5px;
+  letter-spacing: 0.06em;
+  color: rgba(var(--ink), 0.48);
+}
+
+.t2b-all-home button {
+  font-size: 12.5px;
+  color: rgba(var(--ink), 0.66);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.t2b-guide {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 18;
+}
+
+/* 下半区：横向光雾甘特时间河（无方框、自然羽化进雾里） */
+.t2b-river {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 0 10px;
+  scrollbar-width: none;
+}
+
+.t2b-river::-webkit-scrollbar {
+  display: none;
+}
+
+.t2b-river-inner {
+  position: relative;
+  padding: 36px 16px 38px;
+  box-sizing: border-box;
+}
+
+.t2b-cols {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  pointer-events: none;
+}
+
+.t2b-col {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-right: 1px solid rgba(var(--ink), 0.05);
+  box-sizing: border-box;
+}
+
+.t2b-col:last-child {
+  border-right: 0;
+}
+
+/* 他云雾影：极淡暖色雾气，无字无框 */
+.t2b-col.busy {
+  background: linear-gradient(180deg, transparent 14%, rgba(232, 198, 174, 0.24) 55%, transparent 95%);
+}
+
+.t2b-col.drop-spot {
+  background: linear-gradient(180deg, transparent 14%, rgba(255, 255, 255, 0.46) 55%, transparent 95%);
+}
+
+.t2b-day {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: rgba(var(--ink), 0.5);
+  padding-top: 2px;
+}
+
+/* 里程碑：贴底极淡哑光竖线 */
+.t2b-ms {
+  position: absolute;
+  bottom: 6px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.t2b-ms-lbl {
+  font-size: 11px;
+  color: rgba(var(--ink), 0.54);
+  white-space: nowrap;
+}
+
+.t2b-ms-line {
+  width: 1px;
+  height: 18px;
+  background: linear-gradient(180deg, rgba(var(--ink), 0.28), rgba(var(--ink), 0.04));
+}
+
+.t2b-lanes {
+  position: relative;
+  z-index: 2;
+}
+
+/* 哑光淡出甘特任务细线（2B 与第三层共用） */
+.gantt-item {
+  position: absolute;
+  height: 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.gantt-item.active {
+  cursor: grabbing;
+}
+
+.gantt-label {
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: rgba(var(--line), 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 5px;
+  pointer-events: none;
+}
+
+.gantt-line {
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--line), 0.14) 0%,
+    rgba(var(--line), 0.44) 10%,
+    rgba(var(--line), 0.42) 86%,
+    rgba(var(--line), 0) 100%
+  );
+  border-radius: 1px;
+}
+
+.gantt-item.done .gantt-label {
+  color: rgba(var(--line), 0.36);
+}
+
+.gantt-item.done .gantt-line {
+  opacity: 0.35;
+}
+
+.gantt-edge {
+  position: absolute;
+  bottom: -6px;
+  width: 16px;
+  height: 20px;
+  cursor: ew-resize;
+}
+
+.gantt-edge.left {
+  left: -6px;
+}
+
+.gantt-edge.right {
+  right: -6px;
+}
+
+/* 拖拽时两端才浮现极淡柔边手柄 */
+.gantt-item.active .gantt-edge::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: rgba(var(--line), 0.42);
+}
+
+/* ================= 通用极简柔雾弹层 ================= */
+.pop-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(236, 241, 245, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.pop-card {
+  width: 100%;
+  max-width: 280px;
+  border-radius: 20px;
+  padding: 18px 20px 14px;
+  background: rgba(248, 250, 252, 0.88);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pop-title {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: rgba(var(--ink), 0.48);
+}
+
+.pop-body {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(var(--ink), 0.74);
+  padding: 4px 0;
+}
+
+.pop-edit {
+  border: 0;
+  outline: 0;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 14.5px;
+  color: rgba(var(--ink), 0.78);
+}
+
+.pop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: rgba(var(--ink), 0.58);
+}
+
+.pop-row input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: rgba(255, 255, 255, 0.68);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 13px;
+  color: rgba(var(--ink), 0.76);
+}
+
+.pop-quick {
+  display: flex;
+  justify-content: center;
+}
+
+.pop-quick button {
+  font-size: 12.5px;
+  color: rgba(var(--ink), 0.64);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.pop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  padding-top: 4px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: rgba(var(--ink), 0.54);
+}
+
+.pop-actions .pop-primary {
+  color: rgba(var(--ink), 0.82);
+  font-weight: 400;
 }

@@ -22,10 +22,22 @@ export default function App() {
             onOpenOverview={() => setSheetOpen(true)}
           />
         ) : (
-          <CloudRoom key={`cloud-${view.cloudId}`} cloudId={view.cloudId} onBack={() => setView({ name: 'sky' })} />
+          <CloudRoom
+            key={`cloud-${view.cloudId}`}
+            cloudId={view.cloudId}
+            onBack={() => setView({ name: 'sky' })}
+            onOpenOverview={() => {
+              setView({ name: 'sky' });
+              setSheetOpen(true);
+            }}
+          />
         )}
       </AnimatePresence>
-      <OverviewSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
+      <OverviewSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        onEnterCloud={(id) => setView({ name: 'cloud', cloudId: id })}
+      />
     </div>
   );
 }
